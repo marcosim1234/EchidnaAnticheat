@@ -1,0 +1,14 @@
+# Build artifacts
+*.exe
+*.o
+*.obj
+*.a
+*.out
+
+# IDE and OS files
+.vscode/*.log
+.vscode/.browse.VC.db
+.vscode/ipch/
+.vscode/*.code-workspace
+.DS_Store
+Thumbs.db

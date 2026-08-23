@@ -1,0 +1,29 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "type": "shell",
+            "label": "Build C++",
+            "command": "C:\\msys64\\ucrt64\\bin\\g++.exe",
+            "args": [
+                "${workspaceFolder}\\main.cpp",
+                "${workspaceFolder}\\src\\xbox_identity.cpp",
+                "${workspaceFolder}\\src\\udp_reporter.cpp",
+                "${workspaceFolder}\\src\\minecraft_process.cpp",
+                "${workspaceFolder}\\src\\minecraft_monitor.cpp",
+                "-I",
+                "${workspaceFolder}\\include",
+                "-o",
+                "${fileDirname}\\${fileBasenameNoExtension}.exe",
+                "-lws2_32"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": [
+                "$gcc"
+            ]
+        }
+    ]
+}
