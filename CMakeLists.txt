@@ -6,18 +6,18 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 include_directories(include)
 
-file(GLOB_RECURSE SOURCES
+file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS
     main.cpp
     src/*.cpp
 )
 
-file(GLOB_RECURSE HEADERS
+file(GLOB_RECURSE HEADERS CONFIGURE_DEPENDS
     include/echidna/*.h
 )
 
 add_executable(EchidnaAnticheat ${SOURCES} ${HEADERS})
 
-target_link_libraries(EchidnaAnticheat PRIVATE ws2_32)
+target_link_libraries(EchidnaAnticheat PRIVATE ws2_32 advapi32)
 
 if(MSVC)
     target_compile_options(EchidnaAnticheat PRIVATE /W4 /EHsc /utf-8)

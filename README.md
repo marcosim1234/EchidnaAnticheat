@@ -255,7 +255,7 @@ while True:
 
 ### MSVC (Visual Studio Developer Command Prompt)
 ```cmd
-cl /std:c++17 /EHsc /utf-8 /I include main.cpp src/*.cpp /Fe:EchidnaAnticheat.exe /link ws2_32.lib Advapi32.lib
+cl /std:c++17 /EHsc /utf-8 /I include main.cpp src/*.cpp src/detections/*.cpp /Fe:EchidnaAnticheat.exe /link ws2_32.lib advapi32.lib
 ```
 
 ### CMake
@@ -268,5 +268,11 @@ cmake --build . --config Release
 
 ### GCC / MinGW
 ```bash
-g++ -std=c++17 main.cpp src/*.cpp -I include -o EchidnaAnticheat.exe -lws2_32 -ladvapi32
+g++ -std=c++17 main.cpp src/*.cpp src/detections/*.cpp -I include -o EchidnaAnticheat.exe -lws2_32 -ladvapi32
+```
+
+### Run
+
+```cmd
+EchidnaAnticheat.exe
 ```
