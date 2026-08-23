@@ -1,0 +1,67 @@
+syntax = "proto3";
+
+package echidna.protocol;
+
+enum PacketType {
+    PACKET_UNKNOWN = 0;
+    PACKET_CLIENT_CREATION = 1;
+    PACKET_VIOLATION_FLAG = 2;
+    PACKET_CLIENT_XBOX_SWITCH = 3;
+    PACKET_DISCONNECT = 4;
+    PACKET_HEARTBEAT = 5;
+}
+
+enum DisconnectReason {
+    REASON_UNKNOWN = 0;
+    REASON_CLIENT_STOP = 1;
+    REASON_GAME_EXIT = 2;
+    REASON_SERVER_TERMINATE = 3;
+    REASON_VIOLATION_KICK = 4;
+}
+
+message ClientCreationPacket {
+    string player = 1;
+    string client_version = 2;
+    string os_info = 3;
+    uint32 minecraft_pid = 4;
+    uint64 timestamp = 5;
+    string hardware_id = 6;
+}
+
+message ViolationFlagPacket {
+    string flag_code = 1;
+    string details = 2;
+    string player = 3;
+    uint32 process_id = 4;
+    uint64 timestamp = 5;
+    string extra_data = 6;
+}
+
+message ClientXboxSwitchPacket {
+    string old_player = 1;
+    string new_player = 2;
+    uint64 timestamp = 3;
+}
+
+message DisconnectPacket {
+    DisconnectReason reason = 1;
+    string player = 2;
+    uint64 timestamp = 3;
+}
+
+message HeartbeatPacket {
+    string player = 1;
+    uint64 timestamp = 2;
+    uint32 tick = 3;
+}
+
+message EchidnaPacket {
+    PacketType type = 1;
+    oneof payload {
+        ClientCreationPacket client_creation = 2;
+        ViolationFlagPacket violation_flag = 3;
+        ClientXboxSwitchPacket xbox_switch = 4;
+        DisconnectPacket disconnect = 5;
+        HeartbeatPacket heartbeat = 6;
+    }
+}

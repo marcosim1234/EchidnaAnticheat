@@ -3,24 +3,41 @@
     "tasks": [
         {
             "type": "shell",
-            "label": "Build C++",
-            "command": "C:\\msys64\\ucrt64\\bin\\g++.exe",
+            "label": "Build C++ (MSVC)",
+            "command": "cmd",
             "args": [
-                "${workspaceFolder}\\main.cpp",
-                "${workspaceFolder}\\src\\xbox_identity.cpp",
-                "${workspaceFolder}\\src\\udp_reporter.cpp",
-                "${workspaceFolder}\\src\\minecraft_process.cpp",
-                "${workspaceFolder}\\src\\minecraft_monitor.cpp",
-                "-I",
-                "${workspaceFolder}\\include",
-                "-o",
-                "${fileDirname}\\${fileBasenameNoExtension}.exe",
-                "-lws2_32"
+                "/c",
+                "\"C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Auxiliary\\Build\\vcvars64.bat\" && cl /std:c++17 /EHsc /utf-8 /I include main.cpp src/*.cpp /Fe:EchidnaAnticheat.exe /link ws2_32.lib"
             ],
             "group": {
                 "kind": "build",
                 "isDefault": true
             },
+            "problemMatcher": [
+                "$msCompile"
+            ]
+        },
+        {
+            "type": "shell",
+            "label": "Build C++ (GCC/MinGW)",
+            "command": "g++",
+            "args": [
+                "-std=c++17",
+                "main.cpp",
+                "src/xbox_identity.cpp",
+                "src/udp_reporter.cpp",
+                "src/minecraft_process.cpp",
+                "src/minecraft_monitor.cpp",
+                "src/proto_codec.cpp",
+                "src/packets.cpp",
+                "src/network_client.cpp",
+                "-I",
+                "include",
+                "-o",
+                "EchidnaAnticheat.exe",
+                "-lws2_32"
+            ],
+            "group": "build",
             "problemMatcher": [
                 "$gcc"
             ]
