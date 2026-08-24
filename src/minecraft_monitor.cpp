@@ -6,6 +6,7 @@
 #include <utility>
 
 #include "echidna/config.h"
+#include "echidna/detections/ea001.h"
 #include "echidna/packets.h"
 #include "echidna/xbox_identity.h"
 
@@ -130,17 +131,16 @@ void MinecraftMonitor::checkXboxAccountSwitch() {
 }
 
 void MinecraftMonitor::reportNewDlls(const std::set<std::string>& currentDlls) {
-    for (const auto& dll : currentDlls) {
-        if (baseDlls_.find(dll) != baseDlls_.end() ||
-            reportedDlls_.find(dll) != reportedDlls_.end()) {
-            continue;
-        }
+    const auto flags = EA001Detection::detect(
+        baseDlls_,
+        currentDlls,
+        reportedDlls_,
+        player_,
+        processId_,
+        getCurrentTimestampMs());
 
-        reportedDlls_.insert(dll);
-
-        std::string extraData = "DLL Injection: " + dll;
-        EchidnaPacket flagPacket = EchidnaPacket::createViolationFlag("EA001", dll, player_, processId_, getCurrentTimestampMs(), extraData);
-        networkClient_.sendPacket(flagPacket);
+    for (const auto& flag : flags) {
+        networkClient_.sendPacket(flag);
     }
 }
 

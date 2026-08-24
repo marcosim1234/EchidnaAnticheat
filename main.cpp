@@ -121,5 +121,6 @@ int main() {
     WSACleanup();
 
     std::cout << "[Echidna] Process finished. Goodbye!\n";
+    std::cin.get();
     return 0;
 }
