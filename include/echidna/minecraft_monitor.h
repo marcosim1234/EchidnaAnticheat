@@ -9,6 +9,7 @@
 #include <atomic>
 #include <set>
 #include <string>
+#include <vector>
 
 #include "echidna/minecraft_process.h"
 #include "echidna/network_client.h"
@@ -17,23 +18,33 @@ namespace echidna {
 
 class MinecraftMonitor {
 public:
-    MinecraftMonitor(const MinecraftProcess& process, NetworkClient& networkClient,
-                     std::string player);
+    MinecraftMonitor(const MinecraftProcess& process,
+                     NetworkClient& networkClient,
+                     std::string player,
+                     std::string hwid,
+                     std::string osInfo);
     ~MinecraftMonitor();
 
     void run();
     void stop();
+    bool isInSession() const { return inSession_.load(); }
 
 private:
-    void reportNewDlls(const std::set<std::string>& currentDlls);
+    void reportNewDlls(const std::vector<ModuleInfo>& currentModules);
     void checkXboxAccountSwitch();
     void handleServerPacket(const EchidnaPacket& packet);
+    void startSession();
+    void endSession(DisconnectReason reason);
 
     const MinecraftProcess& process_;
     NetworkClient& networkClient_;
     std::string player_;
+    std::string hwid_;
+    std::string osInfo_;
     std::atomic<bool> shouldStop_{false};
+    std::atomic<bool> inSession_{false};
     unsigned int heartbeatTicks_ = 0;
+    unsigned int consecutiveInactiveCycles_ = 0;
     DWORD processId_ = 0;
     HANDLE processHandle_ = nullptr;
     std::set<std::string> baseDlls_;

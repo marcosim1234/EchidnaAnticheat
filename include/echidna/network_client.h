@@ -30,18 +30,22 @@ public:
     NetworkClient(const NetworkClient&) = delete;
     NetworkClient& operator=(const NetworkClient&) = delete;
 
-    bool init(const std::string& ip = kServerIp, int port = kServerPort);
+    bool init(const std::string& hostOrIp = kDefaultServerIp, int port = kServerPort);
     void sendPacket(const EchidnaPacket& packet);
     void startReceiver(PacketCallback callback);
     void stop();
 
     bool isConnected() const { return socketHandle_ != INVALID_SOCKET; }
+    const std::string& getResolvedIp() const { return resolvedIp_; }
+    int getServerPort() const { return serverPort_; }
 
 private:
     void receiverLoop();
 
     SOCKET socketHandle_ = INVALID_SOCKET;
     sockaddr_in serverAddr_{};
+    std::string resolvedIp_;
+    int serverPort_ = kServerPort;
     std::mutex sendMutex_;
     std::atomic<bool> running_{false};
     std::thread receiverThread_;

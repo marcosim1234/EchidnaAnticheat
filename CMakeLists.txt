@@ -9,6 +9,7 @@ include_directories(include)
 file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS
     main.cpp
     src/*.cpp
+    src/detections/*.cpp
 )
 
 file(GLOB_RECURSE HEADERS CONFIGURE_DEPENDS
@@ -17,7 +18,7 @@ file(GLOB_RECURSE HEADERS CONFIGURE_DEPENDS
 
 add_executable(EchidnaAnticheat ${SOURCES} ${HEADERS})
 
-target_link_libraries(EchidnaAnticheat PRIVATE ws2_32 advapi32)
+target_link_libraries(EchidnaAnticheat PRIVATE ws2_32 advapi32 iphlpapi)
 
 if(MSVC)
     target_compile_options(EchidnaAnticheat PRIVATE /W4 /EHsc /utf-8)

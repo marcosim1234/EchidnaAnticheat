@@ -8,20 +8,25 @@
 
 #include <set>
 #include <string>
+#include <vector>
 
 namespace echidna {
+
+struct ModuleInfo {
+    std::string name;
+    std::string path;
+    bool isSystem = false;
+};
 
 class MinecraftProcess {
 public:
     static DWORD findProcessId();
-
     static HANDLE openProcess(DWORD processId, DWORD desiredAccess = PROCESS_QUERY_LIMITED_INFORMATION | SYNCHRONIZE);
-
     static bool isProcessRunning(HANDLE processHandle);
-
-    static bool killProcess(DWORD processId);
-
-    static std::set<std::string> getLoadedDlls(DWORD processId);
+    static bool hasActiveServerConnection(DWORD processId);
+    static bool isSystemOrGameDll(const std::string& fullPath);
+    bool killProcess(DWORD processId) const;
+    static std::vector<ModuleInfo> getLoadedModules(DWORD processId);
 };
 
 } // namespace echidna

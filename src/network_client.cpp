@@ -11,7 +11,7 @@ NetworkClient::~NetworkClient() {
     stop();
 }
 
-bool NetworkClient::init(const std::string& ip, int port) {
+bool NetworkClient::init(const std::string& hostOrIp, int defaultPort) {
     socketHandle_ = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
     if (socketHandle_ == INVALID_SOCKET) {
         std::cerr << "[Echidna][Network] Error creating UDP socket: " << WSAGetLastError() << "\n";
@@ -22,15 +22,43 @@ bool NetworkClient::init(const std::string& ip, int port) {
     setsockopt(socketHandle_, SOL_SOCKET, SO_RCVTIMEO,
                reinterpret_cast<const char*>(&timeoutMs), sizeof(timeoutMs));
 
-    serverAddr_.sin_family = AF_INET;
-    serverAddr_.sin_port = htons(static_cast<u_short>(port));
-    if (inet_pton(AF_INET, ip.c_str(), &serverAddr_.sin_addr) <= 0) {
-        std::cerr << "[Echidna][Network] Invalid IP Address: " << ip << "\n";
+    std::string host = hostOrIp;
+    int port = defaultPort;
+
+    size_t colonPos = host.find(':');
+    if (colonPos != std::string::npos) {
+        try {
+            port = std::stoi(host.substr(colonPos + 1));
+            host = host.substr(0, colonPos);
+        } catch (...) {
+            port = defaultPort;
+        }
+    }
+
+    addrinfo hints{};
+    hints.ai_family = AF_INET;
+    hints.ai_socktype = SOCK_DGRAM;
+    hints.ai_protocol = IPPROTO_UDP;
+    addrinfo* result = nullptr;
+
+    char portStr[16] = {};
+    snprintf(portStr, sizeof(portStr), "%d", port);
+
+    if (getaddrinfo(host.c_str(), portStr, &hints, &result) != 0 || !result) {
+        std::cerr << "[Echidna][Network] Failed to resolve domain or IP: " << host << "\n";
         closesocket(socketHandle_);
         socketHandle_ = INVALID_SOCKET;
         return false;
     }
 
+    serverAddr_ = *reinterpret_cast<sockaddr_in*>(result->ai_addr);
+
+    char resolvedBuf[INET_ADDRSTRLEN] = {};
+    inet_ntop(AF_INET, &(serverAddr_.sin_addr), resolvedBuf, INET_ADDRSTRLEN);
+    resolvedIp_ = resolvedBuf;
+    serverPort_ = port;
+
+    freeaddrinfo(result);
     return true;
 }
 

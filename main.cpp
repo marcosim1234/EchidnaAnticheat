@@ -28,8 +28,8 @@ BOOL WINAPI ConsoleCtrlHandler(DWORD ctrlType) {
         case CTRL_CLOSE_EVENT:
         case CTRL_LOGOFF_EVENT:
         case CTRL_SHUTDOWN_EVENT:
-            std::cout << "\n[Echidna] Shutdown signal detected. Notifying server...\n";
-            if (g_networkClient && g_networkClient->isConnected()) {
+            std::cout << "\n[Echidna] Shutdown signal detected. Cleaning up...\n";
+            if (g_monitor && g_monitor->isInSession() && g_networkClient && g_networkClient->isConnected()) {
                 echidna::EchidnaPacket discPkt = echidna::EchidnaPacket::createDisconnect(
                     echidna::DisconnectReason::ClientStop,
                     g_currentPlayer,
@@ -90,32 +90,31 @@ int main() {
         return 1;
     }
 
-    g_networkClient = std::make_unique<echidna::NetworkClient>();
-    if (!g_networkClient->init(echidna::kServerIp, echidna::kServerPort)) {
-        std::cerr << "[Echidna] Warning: Could not connect to anticheat server ("
-                  << echidna::kServerIp << ":" << echidna::kServerPort << ").\n";
+    std::string serverInput;
+    std::cout << "[Echidna] Enter Server Domain or IP (default: " << echidna::kDefaultServerIp << "): ";
+    std::getline(std::cin, serverInput);
+
+    if (serverInput.empty()) {
+        serverInput = echidna::kDefaultServerIp;
     }
+
+    g_networkClient = std::make_unique<echidna::NetworkClient>();
+    while (!g_networkClient->init(serverInput, echidna::kServerPort)) {
+        std::cout << "[Echidna] Could not resolve '" << serverInput << "'. Enter a valid Domain or IP: ";
+        std::getline(std::cin, serverInput);
+        if (serverInput.empty()) {
+            serverInput = echidna::kDefaultServerIp;
+        }
+    }
+
+    std::cout << "[Echidna] Target Server: " << serverInput << " ("
+              << g_networkClient->getResolvedIp() << ":" << g_networkClient->getServerPort() << ")\n\n";
 
     SetConsoleCtrlHandler(ConsoleCtrlHandler, TRUE);
 
-    std::cout << "[Echidna] Sending ClientCreationPacket to server...\n";
-    echidna::EchidnaPacket creationPacket = echidna::EchidnaPacket::createClientCreation(
-        g_currentPlayer,
-        echidna::kClientVersion,
-        osInfo,
-        0,
-        echidna::getCurrentTimestampMs(),
-        hwid);
-    g_networkClient->sendPacket(creationPacket);
-
-    g_monitor = std::make_unique<echidna::MinecraftMonitor>(minecraft, *g_networkClient, g_currentPlayer);
+    g_monitor = std::make_unique<echidna::MinecraftMonitor>(
+        minecraft, *g_networkClient, g_currentPlayer, hwid, osInfo);
     g_monitor->run();
-
-    echidna::EchidnaPacket disconnectPacket = echidna::EchidnaPacket::createDisconnect(
-        echidna::DisconnectReason::ClientStop,
-        g_currentPlayer,
-        echidna::getCurrentTimestampMs());
-    g_networkClient->sendPacket(disconnectPacket);
 
     g_networkClient->stop();
     WSACleanup();

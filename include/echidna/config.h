@@ -3,7 +3,7 @@
 namespace echidna {
 
 inline constexpr int kServerPort = 19133;
-inline constexpr char kServerIp[] = "127.0.0.1";
+inline constexpr char kDefaultServerIp[] = "127.0.0.1";
 inline constexpr char kClientVersion[] = "1.0.0";
 inline constexpr char kMinecraftExecutable[] = "Minecraft.Windows.exe";
 

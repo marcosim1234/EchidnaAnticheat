@@ -4,13 +4,11 @@
         {
             "type": "shell",
             "label": "Build C++ (MSVC)",
-            "command": "call \"C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Auxiliary\\Build\\vcvars64.bat\" && cl /std:c++17 /EHsc /utf-8 /I include main.cpp src/xbox_identity.cpp src/udp_reporter.cpp src/minecraft_process.cpp src/minecraft_monitor.cpp src/proto_codec.cpp src/packets.cpp src/network_client.cpp src/detections/ea001.cpp /Fe:EchidnaAnticheat.exe /link ws2_32.lib advapi32.lib",
-            "options": {
-                "shell": {
-                    "executable": "cmd.exe",
-                    "args": ["/d", "/s", "/c"]
-                }
-            },
+            "command": "cmd",
+            "args": [
+                "/c",
+                "\"C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Auxiliary\\Build\\vcvars64.bat\" && cl /std:c++17 /EHsc /utf-8 /I include main.cpp src/*.cpp src/detections/*.cpp /Fe:EchidnaAnticheat.exe /link ws2_32.lib Advapi32.lib Iphlpapi.lib"
+            ],
             "group": {
                 "kind": "build",
                 "isDefault": true
@@ -33,13 +31,14 @@
                 "src/proto_codec.cpp",
                 "src/packets.cpp",
                 "src/network_client.cpp",
-                "src/detections/*.cpp",
+                "src/detections/ea001.cpp",
                 "-I",
                 "include",
                 "-o",
                 "EchidnaAnticheat.exe",
                 "-lws2_32",
-                "-ladvapi32"
+                "-ladvapi32",
+                "-liphlpapi"
             ],
             "group": "build",
             "problemMatcher": [

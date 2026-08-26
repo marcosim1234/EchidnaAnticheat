@@ -8,6 +8,10 @@ It communicates using **[Google Protocol Buffers (Wire Format Encoding)](https:/
 
 ## 🚀 Key Features and Optimizations
 
+- **Dynamic Server Session Lifecycle:**
+  - Automatically detects when Minecraft attempts to connect to a server (monitoring active UDP/TCP multiplayer socket tables via IP Helper APIs).
+  - Starts an active session and sends `ClientCreationPacket` upon server join.
+  - Closes the session and sends `DisconnectPacket` when the player leaves the server or returns to the main menu.
 - **O(1) Direct Process Monitoring:**
   - Uses direct process handles (`GetExitCodeProcess` / `WaitForSingleObject`) instead of repeatedly snapshotting all Windows system processes, achieving 0% unnecessary CPU usage.
 - **Persistent Socket and Bidirectional Handling:**
@@ -48,14 +52,14 @@ All packets sent over the socket follow the binary encoding defined in the Googl
 
 ### 1. `ClientCreationPacket`
 - **Sender:** Client $\rightarrow$ Server.
-- **Trigger:** Sent automatically when the anticheat launches and initializes.
+- **Trigger:** Sent when Minecraft attempts to enter a server (starts a multiplayer session).
 
 | Field | Number | Wire Type | Proto Type | Description |
 |:---|:---|:---|:---|:---|
 | `player` | 1 | Length-delimited (2) | `string` | Player Xbox Gamertag |
 | `client_version` | 2 | Length-delimited (2) | `string` | Anticheat client version (e.g. `"1.0.0"`) |
 | `os_info` | 3 | Length-delimited (2) | `string` | OS information (e.g. `"Windows x64"`) |
-| `minecraft_pid` | 4 | Varint (0) | `uint32` | Minecraft PID (0 if waiting for launch) |
+| `minecraft_pid` | 4 | Varint (0) | `uint32` | Minecraft process PID |
 | `timestamp` | 5 | Varint (0) | `uint64` | Unix epoch timestamp in milliseconds |
 | `hardware_id` | 6 | Length-delimited (2) | `string` | Unique hardware identifier |
 
@@ -63,7 +67,7 @@ All packets sent over the socket follow the binary encoding defined in the Googl
 
 ### 2. `ViolationFlagPacket`
 - **Sender:** Client $\rightarrow$ Server.
-- **Trigger:** Sent whenever an unauthorized module or injected DLL is detected.
+- **Trigger:** Sent during an active session whenever an unauthorized module or injected DLL is detected.
 
 | Field | Number | Wire Type | Proto Type | Description |
 |:---|:---|:---|:---|:---|
@@ -91,7 +95,7 @@ All packets sent over the socket follow the binary encoding defined in the Googl
 ### 4. `DisconnectPacket`
 - **Sender:** **Bidirectional** (Client $\leftrightarrow$ Server).
 - **Trigger:**
-  - **Client $\rightarrow$ Server:** Dispatched when Minecraft closes or the user stops the anticheat.
+  - **Client $\rightarrow$ Server:** Dispatched when the player leaves the server, Minecraft closes, or the user stops the anticheat.
   - **Server $\rightarrow$ Client:** Server sends disconnect with `REASON_SERVER_TERMINATE` to instruct the client to immediately kill Minecraft and terminate.
 
 | Field | Number | Wire Type | Proto Type | Description |
@@ -102,7 +106,7 @@ All packets sent over the socket follow the binary encoding defined in the Googl
 
 #### Disconnect Reason Codes (`DisconnectReason`):
 - `0`: `REASON_UNKNOWN`
-- `1`: `REASON_CLIENT_STOP` (Client closed by user)
+- `1`: `REASON_CLIENT_STOP` (Player left server / closed anticheat)
 - `2`: `REASON_GAME_EXIT` (Minecraft process closed)
 - `3`: `REASON_SERVER_TERMINATE` (Server commanded termination of Minecraft process)
 - `4`: `REASON_VIOLATION_KICK` (Kicked due to cheat violation)
@@ -226,7 +230,7 @@ while True:
 
     if packet.type == proto.PACKET_CLIENT_CREATION:
         p = packet.client_creation
-        print(f"  -> Player: {p.player} | Version: {p.client_version} | HWID: {p.hardware_id}")
+        print(f"  -> Player: {p.player} joined! | Version: {p.client_version} | PID: {p.minecraft_pid}")
     
     elif packet.type == proto.PACKET_VIOLATION_FLAG:
         p = packet.violation_flag
@@ -255,7 +259,7 @@ while True:
 
 ### MSVC (Visual Studio Developer Command Prompt)
 ```cmd
-cl /std:c++17 /EHsc /utf-8 /I include main.cpp src/*.cpp src/detections/*.cpp /Fe:EchidnaAnticheat.exe /link ws2_32.lib advapi32.lib
+cl /std:c++17 /EHsc /utf-8 /I include main.cpp src/*.cpp src/detections/*.cpp /Fe:EchidnaAnticheat.exe /link ws2_32.lib Advapi32.lib Iphlpapi.lib
 ```
 
 ### CMake
@@ -268,11 +272,5 @@ cmake --build . --config Release
 
 ### GCC / MinGW
 ```bash
-g++ -std=c++17 main.cpp src/*.cpp src/detections/*.cpp -I include -o EchidnaAnticheat.exe -lws2_32 -ladvapi32
-```
-
-### Run
-
-```cmd
-EchidnaAnticheat.exe
+g++ -std=c++17 main.cpp src/*.cpp src/detections/*.cpp -I include -o EchidnaAnticheat.exe -lws2_32 -ladvapi32 -liphlpapi
 ```
