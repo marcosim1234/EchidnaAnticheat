@@ -103,17 +103,9 @@ bool MinecraftProcess::hasActiveServerConnection(DWORD processId) {
     }
 
     auto* pTable = reinterpret_cast<MIB_UDPTABLE_OWNER_PID*>(buffer.data());
-    DWORD mcUdpCount = 0;
-
     for (DWORD i = 0; i < pTable->dwNumEntries; ++i) {
         if (pTable->table[i].dwOwningPid == processId) {
-            DWORD localAddr = pTable->table[i].dwLocalAddr;
-            if (localAddr != INADDR_ANY && localAddr != 0x0100007F) {
-                return true;
-            }
-            if (++mcUdpCount >= 4) {
-                return true;
-            }
+            return true;
         }
     }
 

@@ -140,29 +140,15 @@ void MinecraftMonitor::run() {
         baseDlls_.insert(mod.path);
     }
     std::cout << "[Echidna] Base modules registered: " << baseDlls_.size() << "\n";
-    std::cout << "[Echidna] Monitoring active. Waiting for Minecraft to join a server...\n";
+    std::cout << "[Echidna] Monitoring active...\n";
+
+    startSession();
 
     while (!shouldStop_.load()) {
         if (!MinecraftProcess::isProcessRunning(processHandle_)) {
             std::cout << "[Echidna] Minecraft closed.\n";
             endSession(DisconnectReason::GameExit);
             break;
-        }
-
-        bool activeConnection = MinecraftProcess::hasActiveServerConnection(processId_);
-
-        if (activeConnection) {
-            consecutiveInactiveCycles_ = 0;
-            if (!inSession_.load()) {
-                startSession();
-            }
-        } else {
-            if (inSession_.load()) {
-                ++consecutiveInactiveCycles_;
-                if (consecutiveInactiveCycles_ >= 3) {
-                    endSession(DisconnectReason::ClientStop);
-                }
-            }
         }
 
         if (inSession_.load()) {

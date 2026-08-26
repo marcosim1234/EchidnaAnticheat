@@ -1,0 +1,9 @@
+C:\Users\Usuario\Documents\GitHub\EchidnaAnticheat\main.cpp;C:\Users\Usuario\Documents\GitHub\EchidnaAnticheat\build\EchidnaAnticheat.dir\Release\main.obj
+C:\Users\Usuario\Documents\GitHub\EchidnaAnticheat\src\detections\ea001.cpp;C:\Users\Usuario\Documents\GitHub\EchidnaAnticheat\build\EchidnaAnticheat.dir\Release\ea001.obj
+C:\Users\Usuario\Documents\GitHub\EchidnaAnticheat\src\minecraft_monitor.cpp;C:\Users\Usuario\Documents\GitHub\EchidnaAnticheat\build\EchidnaAnticheat.dir\Release\minecraft_monitor.obj
+C:\Users\Usuario\Documents\GitHub\EchidnaAnticheat\src\minecraft_process.cpp;C:\Users\Usuario\Documents\GitHub\EchidnaAnticheat\build\EchidnaAnticheat.dir\Release\minecraft_process.obj
+C:\Users\Usuario\Documents\GitHub\EchidnaAnticheat\src\network_client.cpp;C:\Users\Usuario\Documents\GitHub\EchidnaAnticheat\build\EchidnaAnticheat.dir\Release\network_client.obj
+C:\Users\Usuario\Documents\GitHub\EchidnaAnticheat\src\packets.cpp;C:\Users\Usuario\Documents\GitHub\EchidnaAnticheat\build\EchidnaAnticheat.dir\Release\packets.obj
+C:\Users\Usuario\Documents\GitHub\EchidnaAnticheat\src\proto_codec.cpp;C:\Users\Usuario\Documents\GitHub\EchidnaAnticheat\build\EchidnaAnticheat.dir\Release\proto_codec.obj
+C:\Users\Usuario\Documents\GitHub\EchidnaAnticheat\src\udp_reporter.cpp;C:\Users\Usuario\Documents\GitHub\EchidnaAnticheat\build\EchidnaAnticheat.dir\Release\udp_reporter.obj
+C:\Users\Usuario\Documents\GitHub\EchidnaAnticheat\src\xbox_identity.cpp;C:\Users\Usuario\Documents\GitHub\EchidnaAnticheat\build\EchidnaAnticheat.dir\Release\xbox_identity.obj

@@ -1,0 +1,10 @@
+^C:\USERS\USUARIO\DOCUMENTS\GITHUB\ECHIDNAANTICHEAT\BUILD\CMAKEFILES\F7AD64614B4E8C9F6572FF1A8294B641\GENERATE.STAMP.RULE
+setlocal
+"C:\Program Files\CMake\bin\cmake.exe" -SC:/Users/Usuario/Documents/GitHub/EchidnaAnticheat -BC:/Users/Usuario/Documents/GitHub/EchidnaAnticheat/build --check-stamp-list CMakeFiles/generate.stamp.list --vs-solution-file C:/Users/Usuario/Documents/GitHub/EchidnaAnticheat/build/EchidnaAnticheat.sln
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd
