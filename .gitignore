@@ -12,3 +12,6 @@
 .vscode/*.code-workspace
 .DS_Store
 Thumbs.db
+
+# Ignore plugin
+plugin/

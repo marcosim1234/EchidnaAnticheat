@@ -54,6 +54,7 @@ struct ViolationFlagPacket {
     uint32_t process_id = 0;
     uint64_t timestamp = 0;
     std::string extra_data;
+    uint64_t file_size = 0;
 
     void serialize(ProtoWriter& writer) const;
     bool deserialize(ProtoReader& reader);
@@ -99,7 +100,6 @@ struct EchidnaPacket {
     bool deserialize(const uint8_t* data, size_t size);
     bool deserialize(const std::vector<uint8_t>& buffer);
 
-    // Factory methods
     static EchidnaPacket createClientCreation(const std::string& player,
                                               const std::string& version,
                                               const std::string& osInfo,
@@ -112,7 +112,8 @@ struct EchidnaPacket {
                                             const std::string& player,
                                             uint32_t pid,
                                             uint64_t timestamp,
-                                            const std::string& extraData = "");
+                                            const std::string& extraData = "",
+                                            uint64_t fileSize = 0);
 
     static EchidnaPacket createXboxSwitch(const std::string& oldPlayer,
                                          const std::string& newPlayer,

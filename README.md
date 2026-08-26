@@ -77,6 +77,7 @@ All packets sent over the socket follow the binary encoding defined in the Googl
 | `process_id` | 4 | Varint (0) | `uint32` | Process ID of Minecraft |
 | `timestamp` | 5 | Varint (0) | `uint64` | Unix epoch timestamp in milliseconds |
 | `extra_data` | 6 | Length-delimited (2) | `string` | Additional context (e.g. `"DLL Injection: cheat.dll"`) |
+| `file_size` | 7 | Varint (0) | `uint64` | Injected DLL file size in bytes |
 
 ---
 

@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <cctype>
 #include <cwchar>
+#include <filesystem>
 #include <vector>
 
 #include "echidna/config.h"
@@ -62,11 +63,14 @@ bool MinecraftProcess::isSystemOrGameDll(const std::string& fullPath) {
     std::transform(lowerPath.begin(), lowerPath.end(), lowerPath.begin(),
                    [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
 
-    char winDir[MAX_PATH] = {};
-    GetWindowsDirectoryA(winDir, MAX_PATH);
-    std::string winPath = winDir;
-    std::transform(winPath.begin(), winPath.end(), winPath.begin(),
-                   [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+    static std::string winPath = [] {
+        char winDir[MAX_PATH] = {};
+        GetWindowsDirectoryA(winDir, MAX_PATH);
+        std::string s = winDir;
+        std::transform(s.begin(), s.end(), s.begin(),
+                       [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+        return s;
+    }();
 
     if (!winPath.empty() && lowerPath.find(winPath) == 0) {
         return true;
@@ -87,31 +91,30 @@ bool MinecraftProcess::isSystemOrGameDll(const std::string& fullPath) {
 bool MinecraftProcess::hasActiveServerConnection(DWORD processId) {
     if (processId == 0) return false;
 
-    DWORD size = 0;
-    GetExtendedUdpTable(nullptr, &size, FALSE, AF_INET, UDP_TABLE_OWNER_PID, 0);
-    if (size == 0) return false;
-
-    std::vector<BYTE> buffer(size);
-    if (GetExtendedUdpTable(buffer.data(), &size, FALSE, AF_INET, UDP_TABLE_OWNER_PID, 0) != NO_ERROR) {
+    static thread_local std::vector<BYTE> buffer(16384);
+    DWORD size = static_cast<DWORD>(buffer.size());
+    DWORD ret = GetExtendedUdpTable(buffer.data(), &size, FALSE, AF_INET, UDP_TABLE_OWNER_PID, 0);
+    if (ret == ERROR_INSUFFICIENT_BUFFER) {
+        buffer.resize(size);
+        ret = GetExtendedUdpTable(buffer.data(), &size, FALSE, AF_INET, UDP_TABLE_OWNER_PID, 0);
+    }
+    if (ret != NO_ERROR) {
         return false;
     }
 
     auto* pTable = reinterpret_cast<MIB_UDPTABLE_OWNER_PID*>(buffer.data());
     DWORD mcUdpCount = 0;
-    bool hasInterfaceBoundSocket = false;
 
     for (DWORD i = 0; i < pTable->dwNumEntries; ++i) {
         if (pTable->table[i].dwOwningPid == processId) {
-            mcUdpCount++;
             DWORD localAddr = pTable->table[i].dwLocalAddr;
             if (localAddr != INADDR_ANY && localAddr != 0x0100007F) {
-                hasInterfaceBoundSocket = true;
+                return true;
+            }
+            if (++mcUdpCount >= 4) {
+                return true;
             }
         }
-    }
-
-    if (hasInterfaceBoundSocket || mcUdpCount >= 4) {
-        return true;
     }
 
     return false;
@@ -141,6 +144,8 @@ std::vector<ModuleInfo> MinecraftProcess::getLoadedModules(DWORD processId) {
         return modules;
     }
 
+    modules.reserve(256);
+
     MODULEENTRY32W moduleEntry{};
     moduleEntry.dwSize = sizeof(moduleEntry);
     if (Module32FirstW(snapshot, &moduleEntry)) {
@@ -163,6 +168,14 @@ std::vector<ModuleInfo> MinecraftProcess::getLoadedModules(DWORD processId) {
             info.name = nameStr;
             info.path = pathStr;
             info.isSystem = isSystemOrGameDll(pathStr);
+
+            std::error_code ec;
+            auto diskSize = std::filesystem::file_size(pathStr, ec);
+            if (!ec) {
+                info.fileSize = static_cast<uint64_t>(diskSize);
+            } else {
+                info.fileSize = static_cast<uint64_t>(moduleEntry.modBaseSize);
+            }
 
             modules.push_back(std::move(info));
         } while (Module32NextW(snapshot, &moduleEntry));

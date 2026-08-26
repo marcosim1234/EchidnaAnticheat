@@ -35,6 +35,7 @@ message ViolationFlagPacket {
     uint32 process_id = 4;
     uint64 timestamp = 5;
     string extra_data = 6;
+    uint64 file_size = 7;
 }
 
 message ClientXboxSwitchPacket {

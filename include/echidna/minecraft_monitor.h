@@ -7,6 +7,8 @@
 #include <windows.h>
 
 #include <atomic>
+#include <condition_variable>
+#include <mutex>
 #include <set>
 #include <string>
 #include <vector>
@@ -35,6 +37,7 @@ private:
     void handleServerPacket(const EchidnaPacket& packet);
     void startSession();
     void endSession(DisconnectReason reason);
+    bool sleepInterruptible(unsigned int milliseconds);
 
     const MinecraftProcess& process_;
     NetworkClient& networkClient_;
@@ -43,6 +46,8 @@ private:
     std::string osInfo_;
     std::atomic<bool> shouldStop_{false};
     std::atomic<bool> inSession_{false};
+    std::condition_variable cv_;
+    std::mutex cvMutex_;
     unsigned int heartbeatTicks_ = 0;
     unsigned int consecutiveInactiveCycles_ = 0;
     DWORD processId_ = 0;

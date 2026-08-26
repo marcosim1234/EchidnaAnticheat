@@ -1,5 +1,7 @@
 #include "echidna/packets.h"
 
+#include <iostream>
+
 namespace echidna {
 
 void ClientCreationPacket::serialize(ProtoWriter& writer) const {
@@ -42,6 +44,12 @@ bool ClientCreationPacket::deserialize(ProtoReader& reader) {
                 break;
         }
     }
+
+    if (reader.getRemaining() > 0) {
+        std::cerr << "[Echidna][Protocol Debug] Still " << reader.getRemaining()
+                  << " unread bytes in ClientCreationPacket payload!" << std::endl;
+    }
+
     return true;
 }
 
@@ -52,6 +60,7 @@ void ViolationFlagPacket::serialize(ProtoWriter& writer) const {
     if (process_id != 0) writer.writeUInt32(4, process_id);
     if (timestamp != 0) writer.writeUInt64(5, timestamp);
     if (!extra_data.empty()) writer.writeString(6, extra_data);
+    if (file_size != 0) writer.writeUInt64(7, file_size);
 }
 
 bool ViolationFlagPacket::deserialize(ProtoReader& reader) {
@@ -80,11 +89,20 @@ bool ViolationFlagPacket::deserialize(ProtoReader& reader) {
             case 6:
                 if (!reader.readString(extra_data)) return false;
                 break;
+            case 7:
+                if (!reader.readUInt64(file_size)) return false;
+                break;
             default:
                 if (!reader.skipField(wireType)) return false;
                 break;
         }
     }
+
+    if (reader.getRemaining() > 0) {
+        std::cerr << "[Echidna][Protocol Debug] Still " << reader.getRemaining()
+                  << " unread bytes in ViolationFlagPacket payload!" << std::endl;
+    }
+
     return true;
 }
 
@@ -116,6 +134,12 @@ bool ClientXboxSwitchPacket::deserialize(ProtoReader& reader) {
                 break;
         }
     }
+
+    if (reader.getRemaining() > 0) {
+        std::cerr << "[Echidna][Protocol Debug] Still " << reader.getRemaining()
+                  << " unread bytes in ClientXboxSwitchPacket payload!" << std::endl;
+    }
+
     return true;
 }
 
@@ -152,6 +176,12 @@ bool DisconnectPacket::deserialize(ProtoReader& reader) {
                 break;
         }
     }
+
+    if (reader.getRemaining() > 0) {
+        std::cerr << "[Echidna][Protocol Debug] Still " << reader.getRemaining()
+                  << " unread bytes in DisconnectPacket payload!" << std::endl;
+    }
+
     return true;
 }
 
@@ -183,6 +213,12 @@ bool HeartbeatPacket::deserialize(ProtoReader& reader) {
                 break;
         }
     }
+
+    if (reader.getRemaining() > 0) {
+        std::cerr << "[Echidna][Protocol Debug] Still " << reader.getRemaining()
+                  << " unread bytes in HeartbeatPacket payload!" << std::endl;
+    }
+
     return true;
 }
 
@@ -227,7 +263,11 @@ bool EchidnaPacket::deserialize(const uint8_t* data, size_t size) {
     WireType wireType = WireType::Varint;
 
     while (reader.hasMore()) {
-        if (!reader.readTag(fieldNumber, wireType)) return false;
+        if (!reader.readTag(fieldNumber, wireType)) {
+            std::cerr << "[Echidna][Protocol Debug] Failed to read packet header tag! (" 
+                      << reader.getRemaining() << " bytes remaining)" << std::endl;
+            return false;
+        }
 
         switch (fieldNumber) {
             case 1: {
@@ -281,6 +321,12 @@ bool EchidnaPacket::deserialize(const uint8_t* data, size_t size) {
                 break;
         }
     }
+
+    if (reader.getRemaining() > 0) {
+        std::cerr << "[Echidna][Protocol Debug] Still " << reader.getRemaining()
+                  << " unread bytes remaining in packet buffer!" << std::endl;
+    }
+
     return true;
 }
 
@@ -310,7 +356,8 @@ EchidnaPacket EchidnaPacket::createViolationFlag(const std::string& flagCode,
                                                 const std::string& player,
                                                 uint32_t pid,
                                                 uint64_t timestamp,
-                                                const std::string& extraData) {
+                                                const std::string& extraData,
+                                                uint64_t fileSize) {
     EchidnaPacket pkt;
     pkt.type = PacketType::ViolationFlag;
     pkt.violation_flag.flag_code = flagCode;
@@ -319,6 +366,7 @@ EchidnaPacket EchidnaPacket::createViolationFlag(const std::string& flagCode,
     pkt.violation_flag.process_id = pid;
     pkt.violation_flag.timestamp = timestamp;
     pkt.violation_flag.extra_data = extraData;
+    pkt.violation_flag.file_size = fileSize;
     return pkt;
 }
 

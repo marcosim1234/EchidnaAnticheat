@@ -35,6 +35,14 @@ MinecraftMonitor::~MinecraftMonitor() {
 
 void MinecraftMonitor::stop() {
     shouldStop_.store(true);
+    cv_.notify_all();
+}
+
+bool MinecraftMonitor::sleepInterruptible(unsigned int milliseconds) {
+    std::unique_lock<std::mutex> lock(cvMutex_);
+    return !cv_.wait_for(lock, std::chrono::milliseconds(milliseconds), [this] {
+        return shouldStop_.load();
+    });
 }
 
 void MinecraftMonitor::startSession() {
@@ -90,7 +98,7 @@ void MinecraftMonitor::handleServerPacket(const EchidnaPacket& packet) {
         }
 
         endSession(DisconnectReason::ServerTerminate);
-        shouldStop_.store(true);
+        stop();
     } else if (packet.type == PacketType::Heartbeat || packet.type == PacketType::ClientCreation) {
         if (!inSession_.load()) {
             startSession();
@@ -105,10 +113,13 @@ void MinecraftMonitor::run() {
 
     std::cout << "[Echidna] Waiting for " << kMinecraftExecutable << "...\n";
 
-    while (processId_ == 0 && !shouldStop_.load()) {
+    while (!shouldStop_.load()) {
         processId_ = MinecraftProcess::findProcessId();
-        if (processId_ == 0) {
-            std::this_thread::sleep_for(std::chrono::milliseconds(1000));
+        if (processId_ != 0) {
+            break;
+        }
+        if (!sleepInterruptible(1000)) {
+            return;
         }
     }
 
@@ -120,11 +131,7 @@ void MinecraftMonitor::run() {
     processHandle_ = MinecraftProcess::openProcess(processId_);
 
     std::cout << "[Echidna] Waiting for game initialization (" << kInitialLoadWaitSec << "s)...\n";
-    for (int i = 0; i < kInitialLoadWaitSec * 10 && !shouldStop_.load(); ++i) {
-        std::this_thread::sleep_for(std::chrono::milliseconds(100));
-    }
-
-    if (shouldStop_.load()) {
+    if (!sleepInterruptible(kInitialLoadWaitSec * 1000)) {
         return;
     }
 
@@ -172,8 +179,8 @@ void MinecraftMonitor::run() {
             reportNewDlls(MinecraftProcess::getLoadedModules(processId_));
         }
 
-        for (int i = 0; i < kCheckIntervalMs / 100 && !shouldStop_.load(); ++i) {
-            std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        if (!sleepInterruptible(kCheckIntervalMs)) {
+            break;
         }
     }
 

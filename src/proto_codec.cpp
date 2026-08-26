@@ -6,11 +6,14 @@
 namespace echidna {
 
 void ProtoWriter::writeVarint(uint64_t value) {
+    uint8_t buf[10];
+    size_t len = 0;
     while (value >= 0x80) {
-        buffer_.push_back(static_cast<uint8_t>((value & 0x7F) | 0x80));
+        buf[len++] = static_cast<uint8_t>((value & 0x7F) | 0x80);
         value >>= 7;
     }
-    buffer_.push_back(static_cast<uint8_t>(value & 0x7F));
+    buf[len++] = static_cast<uint8_t>(value);
+    buffer_.insert(buffer_.end(), buf, buf + len);
 }
 
 void ProtoWriter::writeTag(uint32_t fieldNumber, WireType wireType) {
@@ -88,18 +91,23 @@ bool ProtoReader::readTag(uint32_t& fieldNumber, WireType& wireType) {
 }
 
 bool ProtoReader::readVarint(uint64_t& value) {
-    value = 0;
-    uint32_t shift = 0;
-    while (offset_ < size_) {
-        uint8_t byte = data_[offset_++];
-        value |= static_cast<uint64_t>(byte & 0x7F) << shift;
-        if ((byte & 0x80) == 0) {
+    if (offset_ >= size_) {
+        return false;
+    }
+    uint8_t first = data_[offset_++];
+    if ((first & 0x80) == 0) {
+        value = first;
+        return true;
+    }
+    value = (first & 0x7F);
+    uint32_t shift = 7;
+    while (offset_ < size_ && shift < 64) {
+        uint8_t b = data_[offset_++];
+        value |= static_cast<uint64_t>(b & 0x7F) << shift;
+        if ((b & 0x80) == 0) {
             return true;
         }
         shift += 7;
-        if (shift >= 64) {
-            return false;
-        }
     }
     return false;
 }

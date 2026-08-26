@@ -25,16 +25,16 @@ std::vector<EchidnaPacket> EA001Detection::detect(
 
         reportedDlls.insert(mod.path);
 
-        std::cout << "\n[!] ALERT Flag EA001 | Player: " << player
-                  << " | Suspicious DLL: " << mod.name << "\n";
-
         flags.push_back(EchidnaPacket::createViolationFlag(
             kFlagCode,
             mod.name,
             player,
             processId,
             timestamp,
-            "DLL Injection: " + mod.path));
+            "DLL Injection: " + mod.path,
+            mod.fileSize
+            )
+        );
     }
 
     return flags;

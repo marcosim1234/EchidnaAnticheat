@@ -60,7 +60,7 @@ void testClientCreationPacket() {
 void testViolationFlagPacket() {
     std::cout << "[TEST] ViolationFlagPacket...\n";
     echidna::EchidnaPacket original = echidna::EchidnaPacket::createViolationFlag(
-        "EA001", "Horion.dll", "SteveMC", 12345, 1710000005000ULL, "DLL Injection: Horion.dll");
+        "EA001", "Horion.dll", "SteveMC", 12345, 1710000005000ULL, "DLL Injection: Horion.dll", 2457600ULL);
 
     std::vector<uint8_t> bytes = original.serialize();
     std::cout << "  Bytes (" << bytes.size() << " bytes): ";
@@ -76,6 +76,7 @@ void testViolationFlagPacket() {
     assert(decoded.violation_flag.process_id == 12345);
     assert(decoded.violation_flag.timestamp == 1710000005000ULL);
     assert(decoded.violation_flag.extra_data == "DLL Injection: Horion.dll");
+    assert(decoded.violation_flag.file_size == 2457600ULL);
     std::cout << "  -> ViolationFlagPacket test passed.\n";
 }
 

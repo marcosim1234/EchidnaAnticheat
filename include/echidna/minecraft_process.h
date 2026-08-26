@@ -6,6 +6,7 @@
 #include <winsock2.h>
 #include <windows.h>
 
+#include <cstdint>
 #include <set>
 #include <string>
 #include <vector>
@@ -16,6 +17,7 @@ struct ModuleInfo {
     std::string name;
     std::string path;
     bool isSystem = false;
+    uint64_t fileSize = 0;
 };
 
 class MinecraftProcess {
