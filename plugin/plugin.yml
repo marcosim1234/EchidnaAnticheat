@@ -1,0 +1,6 @@
+name: EchidnaAnticheat
+version: 1.0.0
+main: echidna\EchidnaPlugin
+api: 5.0.0
+author: EchidnaTeam
+description: High-performance client-side anticheat socket network interface for PocketMine-MP 5.x

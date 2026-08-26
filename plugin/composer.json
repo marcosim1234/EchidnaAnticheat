@@ -1,0 +1,23 @@
+{
+    "name": "echidna/interface",
+    "description": "A pmmp implementation for Echidna: Client-side Anticheat",
+    "type": "project",
+    "autoload": {
+        "psr-4": {
+            "echidna\\": "src/echidna/"
+        }
+    },
+    "require": {
+        "php": ">=8.1",
+        "ext-sockets": "*",
+        "ext-encoding": "*"
+    },
+    "require-dev": {
+        "altayofficial/altay": "^5.44"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "scripts": {
+        "build-plugin": "@php -dphar.readonly=0 make-phar.php"
+    }
+}

@@ -13,5 +13,5 @@
 .DS_Store
 Thumbs.db
 
-# Ignore plugin
-plugin/
+# Ignore plugin vendor
+/plugin/vendor

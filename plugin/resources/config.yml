@@ -1,0 +1,25 @@
+# Echidna Anticheat PMMP Plugin Configuration
+
+# The UDP port the anticheat socket network interface listens on
+port: 19133
+
+# Bind IP address (0.0.0.0 for all interfaces)
+bind_ip: "0.0.0.0"
+
+# Require players to have an active Echidna Anticheat session before joining the server
+require_anticheat: false
+
+# Grace period in seconds to establish anticheat connection after joining
+connect_grace_period: 5
+
+# Session timeout in seconds without receiving heartbeats
+session_timeout: 15.0
+
+# Automatically send process termination command to client upon detecting cheat DLL injection
+auto_kill_on_cheat: true
+
+# Automatically kick player from Minecraft server upon detecting cheat DLL injection
+auto_kick_on_cheat: true
+
+# Broadcast cheat alerts to operators and players with 'echidna.alerts' permission
+broadcast_alerts: true
